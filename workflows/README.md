@@ -45,5 +45,5 @@ O sistema recebe uma mensagem do usuário, usa IA para classificar a dor princip
 
 - Ícaro: Entrada do usuário e fluxo base no n8n
 - Nívea: Prompt da IA e classificação
-- Wenderson: Registro dos dados
+- Wenderson Azevedo: Registro dos dados
 - Arthur Carvalho: Documentação, apresentação, testes e acessibilidade
