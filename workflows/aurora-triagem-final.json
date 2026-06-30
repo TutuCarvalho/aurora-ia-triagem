@@ -1,0 +1,420 @@
+{
+  "name": "Aurora Triagem Final",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Aurora Assistente de Triagem — Fluxo Final\n\n**Integração do grupo:**\n- Ícaro: Formulário + Estruturar Dados\n- Nívea: Prompt e IA de Triagem\n- Wenderson: Supabase (PostgreSQL)\n- Arthur: Documentação e testes\n\n**Fluxo:**\n1. Formulário Aurora\n2. Estruturar Dados\n3. IA de Triagem - MVP (simulação) ou IA real\n4. Supabase - Inserir Triagem\n5. Resultado Final\n\n**Credenciais:** configure Postgres no n8n (sem senha no Git).\n**Banco:** execute data/script_supabase.sql no Supabase.",
+        "height": 420,
+        "width": 440,
+        "color": 5
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "Sobre este Workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "path": "aurora-triagem-final",
+        "formTitle": "Aurora – Assistente de Triagem",
+        "formDescription": "Olá! Conte o que está passando. Suas informações são sigilosas e usadas apenas para fins acadêmicos do projeto Aurora.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome",
+              "placeholder": "Como podemos te chamar?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Idade",
+              "fieldType": "number",
+              "placeholder": "Opcional"
+            },
+            {
+              "fieldLabel": "Mensagem",
+              "fieldType": "textarea",
+              "placeholder": "Descreva com suas palavras o que está passando.",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Contato",
+              "placeholder": "E-mail ou telefone — opcional"
+            },
+            {
+              "fieldLabel": "Autorização",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Autorizo o uso desta mensagem para fins acadêmicos do projeto Aurora"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b13ba936-827c-42ac-9417-a987bb22bc3f",
+      "name": "Formulário Aurora",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2,
+      "position": [
+        128,
+        368
+      ],
+      "webhookId": "aurora-triagem-final-form"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "nome",
+              "value": "={{ $json['Nome'] }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "idade",
+              "value": "={{ $json['Idade'] !== undefined && $json['Idade'] !== null && $json['Idade'] !== '' ? String($json['Idade']) : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "mensagemOriginal",
+              "value": "={{ $json['Mensagem'] }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "contato",
+              "value": "={{ $json['Contato'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f5",
+              "name": "autorizacao",
+              "value": "={{ $json['Autorização'] !== undefined && $json['Autorização'] !== '' && $json['Autorização'] !== false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f6",
+              "name": "dataCriacao",
+              "value": "={{ $json['submittedAt'] }}",
+              "type": "string"
+            },
+            {
+              "id": "f7",
+              "name": "areaPrincipal",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "f8",
+              "name": "prioridade",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "f9",
+              "name": "resumoCaso",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "f10",
+              "name": "respostaInicial",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "f11",
+              "name": "proximosPassos",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "f12",
+              "name": "alertaHumano",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "af1a6f27-3f4c-4ece-8680-c54e85f67409",
+      "name": "Estruturar Dados",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        384,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\n\nconst regras = [\n  {\n    area: 'saúde emocional',\n    keywords: ['ansiedade', 'tristeza', 'desespero', 'crise', 'depressão', 'depressao', 'não aguento', 'nao aguento', 'quero morrer', 'não existisse', 'nao existisse', 'suicid'],\n    alert: true,\n    prioridade: 'alta'\n  },\n  {\n    area: 'educação',\n    keywords: ['faculdade', 'curso', 'estudo', 'aprender', 'escola', 'prova', 'universidade', 'vestibular']\n  },\n  {\n    area: 'trabalho',\n    keywords: ['emprego', 'trabalho', 'vaga', 'currículo', 'curriculo', 'demitid', 'entrevista', 'desempreg']\n  },\n  {\n    area: 'carreira',\n    keywords: ['carreira', 'profissão', 'profissao', 'futuro profissional', 'mudar de area', 'mudar de área']\n  },\n  {\n    area: 'tecnologia',\n    keywords: ['programação', 'programacao', 'tecnologia', 'desenvolvimento', 'segurança', 'seguranca', 'software', 'codigo', 'código', 'inteligência artificial', 'inteligencia artificial']\n  },\n  {\n    area: 'finanças',\n    keywords: ['dinheiro', 'dívida', 'divida', 'finanças', 'financas', 'pagar contas', 'endivid', 'contas atrasadas']\n  }\n];\n\nconst respostas = {\n  'educação': {\n    resumo: (nome) => `${nome} busca orientação sobre estudos ou formação acadêmica.`,\n    resposta: (nome) => `${nome}, dúvidas sobre estudo são normais e mostram que você se importa com seu futuro. Com informação e plano, fica mais fácil decidir o próximo passo.`,\n    passos: [\n      'Pesquisar opções de curso ou faculdade na sua região',\n      'Comparar grades e mercado de trabalho',\n      'Conversar com alguém que já passou por essa escolha'\n    ]\n  },\n  'trabalho': {\n    resumo: (nome) => `${nome} está em busca de emprego ou enfrentando dificuldades no mercado de trabalho.`,\n    resposta: (nome) => `${nome}, a busca por emprego pode ser cansativa, mas cada ajuste no currículo e na estratégia conta. Você não está sozinha nesse processo.`,\n    passos: [\n      'Atualizar currículo com foco nas vagas desejadas',\n      'Ampliar busca em LinkedIn e indicações',\n      'Definir meta semanal de candidaturas'\n    ]\n  },\n  'carreira': {\n    resumo: (nome) => `${nome} reflete sobre direção profissional e possível mudança de carreira.`,\n    resposta: (nome) => `${nome}, repensar a carreira é um passo de coragem. Entender seus interesses e habilidades ajuda a escolher um caminho mais alinhado.`,\n    passos: [\n      'Listar o que você gosta e faz bem no trabalho',\n      'Pesquisar áreas que combinam com seus interesses',\n      'Buscar uma conversa com mentor ou profissional da área'\n    ]\n  },\n  'tecnologia': {\n    resumo: (nome) => `${nome} tem dúvidas ou interesse na área de tecnologia.`,\n    resposta: (nome) => `${nome}, tecnologia oferece muitas portas de entrada. O importante é começar com um foco e ir evoluindo aos poucos.`,\n    passos: [\n      'Escolher uma trilha inicial (programação, dados, suporte etc.)',\n      'Fazer um curso introdutório gratuito',\n      'Praticar com um pequeno projeto pessoal'\n    ]\n  },\n  'finanças': {\n    resumo: (nome) => `${nome} enfrenta dificuldades financeiras ou endividamento.`,\n    resposta: (nome) => `${nome}, organizar finanças começa enxergando a situação de frente. Com um plano simples, é possível retomar o controle aos poucos.`,\n    passos: [\n      'Listar todas as dívidas e contas com valores',\n      'Separar gastos essenciais dos supérfluos',\n      'Buscar orientação gratuita (Serasa, Procon ou assistência local)'\n    ]\n  },\n  'saúde emocional': {\n    resumo: (nome) => `${nome} relata sofrimento emocional que merece acolhimento e apoio.`,\n    resposta: (nome) => `${nome}, o que você sente é importante. Você não precisa passar por isso sozinha — buscar ajuda agora é um ato de cuidado.`,\n    passos: [\n      'Ligar para o CVV (188) — gratuito, 24h',\n      'Falar hoje com alguém de confiança',\n      'Procurar atendimento no CAPS ou UBS mais próximo'\n    ]\n  }\n};\n\nfor (const item of items) {\n  const data = { ...item.json };\n  const msg = (data.mensagemOriginal || '').toLowerCase();\n  const nome = data.nome || 'Olá';\n\n  let areaPrincipal = 'carreira';\n  let prioridade = 'média';\n  let alertaHumano = false;\n\n  for (const regra of regras) {\n    const match = regra.keywords.some((k) => msg.includes(k));\n    if (match) {\n      areaPrincipal = regra.area;\n      if (regra.alert) {\n        alertaHumano = true;\n        prioridade = regra.prioridade || 'alta';\n      } else if (regra.area === 'finanças') {\n        prioridade = 'alta';\n      }\n      break;\n    }\n  }\n\n  const template = respostas[areaPrincipal] || respostas['carreira'];\n\n  results.push({\n    json: {\n      nome: data.nome,\n      idade: data.idade,\n      mensagemOriginal: data.mensagemOriginal,\n      contato: data.contato,\n      autorizacao: data.autorizacao,\n      dataCriacao: data.dataCriacao,\n      areaPrincipal,\n      prioridade,\n      resumoCaso: template.resumo(nome),\n      respostaInicial: template.resposta(nome),\n      proximosPassos: template.passos,\n      alertaHumano\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "c7d8e9f0-a1b2-3456-7890-abcdef123456",
+      "name": "IA de Triagem - MVP",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list"
+        },
+        "table": {
+          "__rl": true,
+          "value": "triagens",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome": "={{ $json.nome }}",
+            "idade": "={{ $json.idade !== '' && $json.idade != null ? Number($json.idade) : 0 }}",
+            "mensagem_original": "={{ $json.mensagemOriginal }}",
+            "contato": "={{ $json.contato || '' }}",
+            "autorizacao": "={{ $json.autorizacao }}",
+            "data_criacao": "={{ $json.dataCriacao }}",
+            "area_principal": "={{ $json.areaPrincipal }}",
+            "prioridade": "={{ $json.prioridade }}",
+            "resumo_caso": "={{ $json.resumoCaso }}",
+            "resposta_inicial": "={{ $json.respostaInicial }}",
+            "proximos_passos": "={{ Array.isArray($json.proximosPassos) ? $json.proximosPassos.join('\\n') : $json.proximosPassos }}",
+            "alerta_humano": "={{ $json.alertaHumano }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "f0a1b2c3-d4e5-6789-0123-456789abcdef",
+      "name": "Supabase - Inserir Triagem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        896,
+        368
+      ],
+      "onError": "continueRegularWorkflow",
+      "credentials": {
+        "postgres": {
+          "id": "CONFIGURE_NO_N8N",
+          "name": "Supabase PostgreSQL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "nome",
+              "value": "={{ $('IA de Triagem - MVP').item.json.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "r2",
+              "name": "idade",
+              "value": "={{ $('IA de Triagem - MVP').item.json.idade }}",
+              "type": "string"
+            },
+            {
+              "id": "r3",
+              "name": "mensagemOriginal",
+              "value": "={{ $('IA de Triagem - MVP').item.json.mensagemOriginal }}",
+              "type": "string"
+            },
+            {
+              "id": "r4",
+              "name": "contato",
+              "value": "={{ $('IA de Triagem - MVP').item.json.contato }}",
+              "type": "string"
+            },
+            {
+              "id": "r5",
+              "name": "autorizacao",
+              "value": "={{ $('IA de Triagem - MVP').item.json.autorizacao }}",
+              "type": "boolean"
+            },
+            {
+              "id": "r6",
+              "name": "dataCriacao",
+              "value": "={{ $('IA de Triagem - MVP').item.json.dataCriacao }}",
+              "type": "string"
+            },
+            {
+              "id": "r7",
+              "name": "areaPrincipal",
+              "value": "={{ $('IA de Triagem - MVP').item.json.areaPrincipal }}",
+              "type": "string"
+            },
+            {
+              "id": "r8",
+              "name": "prioridade",
+              "value": "={{ $('IA de Triagem - MVP').item.json.prioridade }}",
+              "type": "string"
+            },
+            {
+              "id": "r9",
+              "name": "resumoCaso",
+              "value": "={{ $('IA de Triagem - MVP').item.json.resumoCaso }}",
+              "type": "string"
+            },
+            {
+              "id": "r10",
+              "name": "respostaInicial",
+              "value": "={{ $('IA de Triagem - MVP').item.json.respostaInicial }}",
+              "type": "string"
+            },
+            {
+              "id": "r11",
+              "name": "proximosPassos",
+              "value": "={{ $('IA de Triagem - MVP').item.json.proximosPassos }}",
+              "type": "string"
+            },
+            {
+              "id": "r12",
+              "name": "alertaHumano",
+              "value": "={{ $('IA de Triagem - MVP').item.json.alertaHumano }}",
+              "type": "boolean"
+            },
+            {
+              "id": "r13",
+              "name": "registroSupabase",
+              "value": "={{ $json.id ? 'inserido' : 'nao_inserido' }}",
+              "type": "string"
+            },
+            {
+              "id": "r14",
+              "name": "idRegistro",
+              "value": "={{ $json.id || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d8e9f0a1-b2c3-4567-8901-234567890abc",
+      "name": "Resultado Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1152,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## IA real (Nívea)\n\nSubstitua **IA de Triagem - MVP** por node OpenAI/Gemini.\nUse prompts/prompt-triagem.md\n\nMantenha proximosPassos como array.",
+        "height": 220,
+        "width": 320,
+        "color": 3
+      },
+      "id": "e9f0a1b2-c3d4-5678-9012-345678901bcd",
+      "name": "Nota IA real",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        608,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Supabase (Wenderson)\n\n1. Rode data/script_supabase.sql\n2. Configure credencial Postgres no n8n\n3. Referência: data/node_supabase_n8n.json\n\n**Sem credencial:** workflow continua até Resultado Final (onError: continue).",
+        "height": 260,
+        "width": 340,
+        "color": 4
+      },
+      "id": "f1a2b3c4-d5e6-7890-abcd-ef1234567891",
+      "name": "Nota Supabase",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        112
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulário Aurora": {
+      "main": [
+        [
+          {
+            "node": "Estruturar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estruturar Dados": {
+      "main": [
+        [
+          {
+            "node": "IA de Triagem - MVP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA de Triagem - MVP": {
+      "main": [
+        [
+          {
+            "node": "Supabase - Inserir Triagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase - Inserir Triagem": {
+      "main": [
+        [
+          {
+            "node": "Resultado Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aurora-final-v1",
+  "meta": {
+    "instanceId": "aurora-ia-triagem-final"
+  },
+  "tags": []
+}
