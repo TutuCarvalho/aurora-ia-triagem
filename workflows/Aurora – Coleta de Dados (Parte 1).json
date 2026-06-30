@@ -1,0 +1,173 @@
+{
+  "name": "Aurora – Coleta de Dados (Parte 1)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "#Aurora – Coleta de Dados\n\n**O que este workflow faz:**\n1. Exibe um formulário para o usuário preencher\n2. Estrutura os dados em JSON padronizado\n3. Deixa os campos da IA vazios para o próximo node preencher\n\nPara testar: Dá publish no workflow e acesse a URL http://localhost:5678/form/aa4cfb99-4b9b-491a-81e8-ccf29c7f4476.",
+        "height": 424,
+        "color": 5
+      },
+      "id": "d6eddc83-c0bc-4673-8e26-a6dcd643224b",
+      "name": "Sobre este Workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "path": "a3053677-1cb9-408f-baa9-c9d6d9a31651",
+        "formTitle": "Aurora – Assistente de Triagem",
+        "formDescription": "Olá! Conta o que está passando. Suas informações são sigilosas e usadas apenas para fins acadêmicos do projeto Aurora.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome",
+              "placeholder": "Como podemos te chamar?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Idade",
+              "fieldType": "number",
+              "placeholder": "Opcional"
+            },
+            {
+              "fieldLabel": "Mensagem",
+              "fieldType": "textarea",
+              "placeholder": "Descreva com suas palavras o que está passando. Não precisa ser perfeito.",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Contato",
+              "placeholder": "E-mail ou telefone — opcional, só se quiser retorno"
+            },
+            {
+              "fieldLabel": "Autorização",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Autorizo o uso desta mensagem para fins acadêmicos do projeto Aurora"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b13ba936-827c-42ac-9417-a987bb22bc3f",
+      "name": "Formulário Aurora",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2,
+      "position": [
+        128,
+        368
+      ],
+      "webhookId": "a3053677-1cb9-408f-baa9-c9d6d9a31651"
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "nome",
+              "stringValue": "={{ $json[\"Nome\"] }}"
+            },
+            {
+              "name": "mensagemOriginal",
+              "stringValue": "={{ $json[\"Mensagem\"] }}"
+            },
+            {
+              "name": "contato",
+              "stringValue": "={{ $json[\"Contato\"] }}"
+            },
+            {
+              "name": "autorizacao",
+              "type": "booleanValue"
+            },
+            {
+              "name": "dataCriacao",
+              "stringValue": "={{ $json[\"submittedAt\"] }}"
+            },
+            {
+              "name": "areaPrincipal"
+            },
+            {
+              "name": "prioridade"
+            },
+            {
+              "name": "resumoCaso"
+            },
+            {
+              "name": "respostaInicial"
+            },
+            {
+              "name": "proximosPassos"
+            },
+            {
+              "name": "alertaHumano",
+              "type": "booleanValue",
+              "booleanValue": "false"
+            }
+          ]
+        },
+        "include": "none",
+        "options": {}
+      },
+      "id": "af1a6f27-3f4c-4ece-8680-c54e85f67409",
+      "name": "Estruturar Dados",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        384,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "Integrante 2\n\nO JSON que chega neste ponto tem:**\n```\nnome, idade, mensagemOriginal,\ncontato, autorizacao, dataCriacao\n```\n\n**Campos vazios que a IA deve preencher:**\n```\nareaPrincipal, prioridade, resumoCaso,\nrespostaInicial, proximosPassos, alertaHumano\n```\n\n**Sugestão de prompt para o node de IA:**\nEnvie `mensagemOriginal` e peça que a IA retorne um JSON com os 6 campos acima preenchidos.\n\n**Após a IA:** adicione um node Supabase (ou HTTP Request) para gravar no banco.",
+        "height": 556,
+        "width": 380,
+        "color": 3
+      },
+      "id": "dab84344-e209-4d99-8da3-0cd7ebbcabbd",
+      "name": "Instruções para o Colega",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        256
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulário Aurora": {
+      "main": [
+        [
+          {
+            "node": "Estruturar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "99798600-dde2-4172-9b2e-5776b0be977c",
+  "meta": {
+    "instanceId": "64c82b75ed01bac81c712f5a4a097699ca4d8a79759d9870d28b653e7d5c268a"
+  },
+  "nodeGroups": [],
+  "id": "T6YAcgCD1i4avBan",
+  "tags": []
+}
