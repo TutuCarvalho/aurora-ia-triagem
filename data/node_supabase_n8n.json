@@ -1,0 +1,89 @@
+{
+  "name": "Supabase - Inserir Triagem",
+  "type": "n8n-nodes-base.postgres",
+  "typeVersion": 2,
+  "position": [700, 400],
+  "onError": "continueRegularWorkflow",
+  "parameters": {
+    "operation": "insert",
+    "schema": "public",
+    "table": "triagens",
+    "dataMode": "defineBelow",
+    "values": {
+      "values": [
+        {
+          "column": "nome",
+          "value": "={{ $json.nome }}"
+        },
+        {
+          "column": "idade",
+          "value": "={{ $json.idade }}"
+        },
+        {
+          "column": "mensagem_original",
+          "value": "={{ $json.mensagemOriginal }}"
+        },
+        {
+          "column": "contato",
+          "value": "={{ $json.contato }}"
+        },
+        {
+          "column": "autorizacao",
+          "value": "={{ $json.autorizacao }}"
+        },
+        {
+          "column": "data_criacao",
+          "value": "={{ $json.dataCriacao }}"
+        },
+        {
+          "column": "area_principal",
+          "value": "={{ $json.areaPrincipal }}"
+        },
+        {
+          "column": "prioridade",
+          "value": "={{ $json.prioridade }}"
+        },
+        {
+          "column": "resumo_caso",
+          "value": "={{ $json.resumoCaso }}"
+        },
+        {
+          "column": "resposta_inicial",
+          "value": "={{ $json.respostaInicial }}"
+        },
+        {
+          "column": "proximos_passos",
+          "value": "={{ $json.proximosPassos }}"
+        },
+        {
+          "column": "alerta_humano",
+          "value": "={{ $json.alertaHumano }}"
+        }
+      ]
+    },
+    "additionalFields": {}
+  },
+  "credentials": {
+    "postgres": {
+      "id": "1",
+      "name": "Supabase PostgreSQL"
+    }
+  },
+  "credentialData": {
+    "postgres": {
+      "id": "1",
+      "name": "Supabase PostgreSQL",
+      "type": "postgres",
+      "data": {
+        "host": "idlmzuboqgfnotnvpadx.supabase.co",
+        "port": 5432,
+        "database": "postgres",
+        "user": "postgres",
+        "password": "COLOCAR_SUA_SENHA_AQUI",
+        "ssl": true,
+        "sslmode": "require",
+        "allowUnauthorizedCerts": false
+      }
+    }
+  }
+}
